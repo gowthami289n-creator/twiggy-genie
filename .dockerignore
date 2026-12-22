@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!*.jsx
+!*.py
+!requirements.txt
+!food_index.json
+!SHA256SUMS
+!package.json
+!package-lock.json
+!index.html
+!style.css
+!mic.js

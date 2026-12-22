@@ -1,0 +1,22 @@
+{
+  "name": "twiggy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "python -m pytest -q",
+    "build": "vite build",
+    "dev": "vite",
+    "prebuild": "mkdir -p public && cp mic.js public/mic.js",
+    "predev": "npm run prebuild"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  }
+}
