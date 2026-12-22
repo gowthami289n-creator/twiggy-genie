@@ -462,3 +462,26 @@ def test_music_is_not_an_order(monkeypatch):
     with pytest.raises(HTTPException) as err:
         speech.transcribe(audio, "en")
     assert err.value.status_code == 422
+
+
+@pytest.mark.parametrize("phrase", ["chicken butter masala", "butter chicken masala", "chicken butter"])
+def test_butter_chicken_alias(phrase):
+    s = account()
+    s["profile"]["diet"] = "nonveg"
+    result = list(respond(s, "show me " + phrase))[-1]
+    assert result["options"]
+    assert all(x["diet"] == "nonveg" and x["name"].startswith("Butter Chicken") for x in result["options"])
+    assert not s["cart"]
+
+
+def test_diet_scope_for_menus_alternatives_and_followups():
+    s = account()
+    s["profile"]["diet"] = "nonveg"
+    dishes = [d for r in run(s, "search_restaurants")["restaurants"]
+              for d in run(s, "get_menu", restaurant_id=r["id"])["dishes"]]
+    assert dishes and {d["veg_type"] for d in dishes} == {"nonveg"}
+    for phrase, diet in [("show me food", "nonveg"), ("chicken masala", "nonveg"),
+                         ("show me only veg", "veg"), ("show me only non veg", "nonveg")]:
+        result = list(respond(s, phrase))[-1]
+        assert result.get("options"), (phrase, result)
+        assert {x["diet"] for x in result["options"] + s.get("remaining", [])} == {diet}

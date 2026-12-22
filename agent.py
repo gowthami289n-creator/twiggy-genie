@@ -318,8 +318,15 @@ def respond(s, text, execute=run):
     if meat:
         p["diet"] = "nonveg"
         p["meat_only"] = True
+        p["strict_meat"] = True
     elif vegetarian or "jain" in t:
         p.pop("meat_only", None)
+        p.pop("strict_meat", None)
+    elif p["diet"] == "nonveg":
+        # A named egg dish is a separate catalogue category. An explicit
+        # non-veg-only request stays strict across follow-up turns.
+        egg_dish = re.search(r"\begg (?:fried rice|curry|biryani|roll)\b", t)
+        p["meat_only"] = bool(p.get("strict_meat") or not egg_dish)
     avoid = {
         a
         for a in allergens

@@ -45,6 +45,8 @@ def normalize(t):
     t = re.sub(r"\btaco\b", "tacos", t)
     t = re.sub(r"\b(?:bangalore|bengaluru) style\b", "", t)
     t = re.sub(r"\b(?:chiken|chikn|chkn)\b", "chicken", t)
+    # Resolve common menu wording before scoring partial matches.
+    t = re.sub(r"\b(?:chicken butter(?: masala)?|butter chicken masala|murgh makhani)\b", "butter chicken", t)
     t = re.sub(r"\bmasala\s*d[ao]sas?\b", "masala dosa", t)
     t = re.sub(r"\bidl(?:y|ies)\b", "idli", t)
     for pattern, word in [
@@ -255,6 +257,7 @@ def suggest(s, words, n, minutes, t, reasons=None, source=None, browse=False):
             and "biryani" in keys
             and name not in related
             and "Biryani" not in name
+            and not (p.get("meat_only") and "chicken" in keys and "chicken" in tokens(d))
         ):
             continue
         if (

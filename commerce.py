@@ -103,6 +103,13 @@ for dish in D.values():
 def matches(d, r, p, a):
     return (
         allowed(d, p)
+        and (
+            p["diet"] != "nonveg"
+            or a.get("veg")
+            or a.get("veg_type")
+            or not p.get("meat_only", True)
+            or d["veg_type"] == "nonveg"
+        )
         and (not a.get("veg") or d["veg_type"] == "veg")
         and (not a.get("veg_type") or d["veg_type"] == a["veg_type"])
         and a.get("min_price", 0)
