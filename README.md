@@ -12,7 +12,7 @@ Allow time for a free instance to wake. Choose Demo for a fresh test account wit
 
 ## Hosted feature status and results · 23 December 2026
 
-The Docker deployment uses React, FastAPI, Neon PostgreSQL and the official MCP SDK. MCP Inspector listed the tools and retrieved a menu. A separate SDK check verified rejection without authorization and called all eight required tools through order cancellation. Chat uses deterministic parsing on this host. Local speech recognition and optional language model weights are absent from the free service.
+The Docker deployment uses React, FastAPI, Neon PostgreSQL and the official MCP SDK. MCP Inspector listed the tools and retrieved a menu. A separate SDK check verified rejection without authorization and called all eight required tools through order cancellation. Chat uses deterministic parsing on this host. The container installs a checksum-verified multilingual Whisper Tiny Q5_1 model at build time. The optional chat language model is separate and is not installed.
 
 All 40 official cases ran over HTTPS. 35 passed (87.5%). Cases 5, 15, 20, 29 and 34 failed. The evaluator detected 0 constraint violations. Mean measured task time was 529.5 ms excluding profile creation, with 9.55 tool calls and $0 model cost. See hosted-results.json for the per-case record. These are sample results only.
 
@@ -106,14 +106,18 @@ Use Browse menu, Show more, Suggest rice or Show me desserts. Recommendations di
 
 Refresh the local page after an upgrade. Use a synthetic Bengaluru eggetarian profile and a ₹1,500 limit. Enter “ice cream with the allergy of gluten, shellfish and peanut”. This saves the listed exclusions to the profile and removes conflicting items. The official data has no ice cream. Fruit Custard and Rasmalai are alternatives with their own labels, not ice cream. Neither food matching nor menu labels assure real-world allergy safety.
 
-Try “mujhe do masala dosa aur ek idli chahiye”. Select a combination to preview both quantities. For “ice cream and biryani”, incompatible restaurants give separate suggestions. “Suggest for now” uses India time. Voice ordering allows optional speech input and read-aloud in supporting browsers. Review and send the transcript yourself. The mic beside Send uses local Whisper. Tap to record, tap stop, review and send. A synthetic English recording was verified. Physical microphone input and Hindi accuracy remain unverified.
+Try “mujhe do masala dosa aur ek idli chahiye”. Select a combination to preview both quantities. For “ice cream and biryani”, incompatible restaurants give separate suggestions. “Suggest for now” uses India time. Voice ordering allows optional speech input and read-aloud in supporting browsers. Review and send the transcript yourself. The mic beside Send sends audio to the Twiggy server over HTTPS for in-memory transcription. The app does not save recordings. Tap to record, tap stop, review and send. A synthetic English recording was verified. Physical microphone input and Hindi accuracy remain unverified.
 
 Open Group order after starting a cart. Create a private link and open it in another tab on this Mac. The guest uses their own demo or login in the same city. Choose See shared menu and Add one. After the guest adds an item, the host should review the cart again. To end access choose Close invite. Links expire after 30 minutes and are local-only until an approved deployment.
 
 Run python food_model.py to refit the small TF-IDF food classifier. It uses 120 labelled phrases. This is not an LLM. Unseen names, complex edits, accents and uncommon allergy phrasing can still fail. Read ARCHITECTURE.md for model limitations and the M1–M6 checks. The 40 sample cases do not score bonus features. The extra tests exercise separate accounts, three simultaneous exclusions, cart changes, mixed quantities, selected Hindi/Hinglish examples and time boundaries.
 
 
-## Local speech setup
+## Speech setup
+
+The Docker build runs install_voice.py and sets TWIGGY_WHISPER_MODEL. A missing or mismatched download fails the build before the new version can take traffic. Test with “Show me butter chicken under five hundred rupees” and check the editable draft before sending.
+
+### Local speech setup
 
 The portable source archive excludes the weights. To enable dictation on another computer, run the following from the project folder before starting FastAPI.
 

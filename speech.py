@@ -34,7 +34,7 @@ def transcribe(audio, language):
             path = Path(os.getenv("TWIGGY_WHISPER_MODEL", "ggml-base.bin")).resolve()
             if not path.is_file():
                 raise HTTPException(
-                    503, "Local speech model is missing. You can still type."
+                    503, "Voice input is unavailable on this server. Please type your request."
                 )
             model = Model(
                 str(path),
@@ -52,7 +52,7 @@ def transcribe(audio, language):
             translate=False,
             temperature=0.0,
             no_context=True,
-            initial_prompt="Indian food menu: dosa, idli, sambar, biryani, paneer, rasmalai, eggs, peanuts, gluten, shellfish.",
+            initial_prompt="Food delivery in India. Prices in rupees. Butter chicken, masala dosa, idli, sambar, biryani, paneer, rasmalai, eggs, peanuts, gluten, shellfish.",
         )
         text = " ".join(x.text.strip() for x in segments).strip()
     text = re.sub(

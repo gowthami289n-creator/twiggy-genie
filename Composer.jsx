@@ -20,7 +20,7 @@ export function Composer({input,setInput,busy,send,token}){
  useEffect(()=>()=>{const s=session.current;session.current=null;if(s){s.controller.abort();release(s)}},[])
  async function start(){
    if(session.current||busy)return
-   if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){setNote('Microphone access is unavailable here. Open the local app in Chrome or Safari, or use Mac Dictation.');return}
+   if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){setNote('Microphone access is unavailable here. Open the HTTPS site in Chrome or Safari.');return}
    window.speechSynthesis?.cancel()
    const s={chunks:[],controller:new AbortController()}
    session.current=s;setMode('starting');setNote('');setSeconds(0);setLevel(0)
@@ -65,6 +65,9 @@ export function Composer({input,setInput,busy,send,token}){
      const data=(await offline.startRendering()).getChannelData(0)
      const pcm=Int16Array.from(data,x=>Math.round(Math.max(-1,Math.min(1,x))*32767))
      const response=await fetch('/api/transcribe?language='+lang,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/octet-stream'},body:pcm,signal:s.controller.signal})
+     if(response.status===401)throw Error('Your session expired. Sign in again before recording.')
+     if(response.status===429)throw Error('Too many recordings. Wait a minute and try again.')
+     if([502,503,504].includes(response.status))throw Error('Voice input is temporarily unavailable. Try again in a moment.')
      const result=await response.json()
      if(!response.ok)throw Error(result.detail||'Could not transcribe. Please try again.')
      if(session.current!==s)return
@@ -86,6 +89,6 @@ export function Composer({input,setInput,busy,send,token}){
  </button>
  <button className="on" disabled={busy||active||!input.trim()}>Send ↑</button>
  </form>
- <div className="language"><span>Voice input · 45s max</span><select aria-label="Dictation language" disabled={active} value={lang} onChange={e=>setLang(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect</option></select></div>
+ <div className="language"><span>Audio goes to Twiggy for transcription · 45s max</span><select aria-label="Dictation language" disabled={active} value={lang} onChange={e=>setLang(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect</option></select></div>
  </div>
 }

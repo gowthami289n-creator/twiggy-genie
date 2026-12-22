@@ -12,6 +12,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8766
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libstdc++6 && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && pip check
+ENV TWIGGY_WHISPER_MODEL=/app/ggml-tiny-q5_1.bin
+COPY install_voice.py ./
+RUN python install_voice.py && chmod 644 "$TWIGGY_WHISPER_MODEL"
 COPY *.py food_index.json SHA256SUMS ./
 COPY --from=ui /ui/dist ./dist
 RUN mkdir /app/data && useradd --system --uid 10001 twiggy && chown twiggy /app/data
