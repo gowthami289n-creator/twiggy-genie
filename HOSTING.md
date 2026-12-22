@@ -1,6 +1,6 @@
-# Hosting preparation · local review only
+# Hosting Twiggy Genie
 
-Hosted checks pending. The Docker recipe is unbuilt because Docker is unavailable on this Mac. Use a private staging environment only after permission. The build context excludes the six files, recordings, weights, local environments and credentials. Review derived files, especially food_index.json, before any public release.
+Render runs the Docker image in Oregon with a pooled TLS connection to Neon in the same region. Both use free plans. Cold starts may delay the first request.
 
 ## Staging configuration
 
@@ -14,8 +14,8 @@ Hosted checks pending. The Docker recipe is unbuilt because Docker is unavailabl
 
 With the project environment and DATABASE_URL set, run python tls_check.py. It starts a separate HTTPS process on 127.0.0.1:18766, trusts a temporary certificate only in its own client, checks missing authorization, exercises all eight tools and cancels the simulated order. It shuts down and removes the temporary certificate and key. This does not test public DNS, a hosting proxy or internet reachability.
 
-## Free Render candidate
+## Render setup
 
-The render.yaml blueprint requests free service and database plans. It needs a private source connection and a trusted HTTPS URL for a ZIP of the original six files in TWIGGY_DATA_ZIP_URL. Supply the URL through the host secret manager. The startup loader reads only the six expected names and checks every digest before writing. No source or dataset was uploaded. The service infers the HTTPS origin from RENDER_EXTERNAL_HOSTNAME. Confirm the free plan and database lifetime in the dashboard before using it. A free web container is intended for the rules-based fallback. No local Ollama or Whisper server is assumed available there.
+Use the public repository as a Docker web service. Select Free and Oregon. Set DATABASE_URL to the private Neon pooled connection and TWIGGY_DATA_ZIP_URL to the organizer’s original HTTPS zip. The loader checks six file digests before writing. Render supplies RENDER_EXTERNAL_HOSTNAME. Set the health path to /healthz. The blueprint expects an external database. Check quota and expiry separately. Public Git URL deployments require a manual redeploy after source changes.
 
-On an authorized staging instance, set BASE to the HTTPS origin and INSPECTOR to the installed MCP Inspector executable. Run python inspector_check.py. The script creates a synthetic token and a temporary private configuration, checks the required names and D0001, and revokes its token.
+Set BASE to the HTTPS origin and INSPECTOR to the installed MCP Inspector executable. Run python inspector_check.py to list tools and fetch a menu. Run python evaluate.py "$BASE" from a checkout containing the original data. This writes results.json, so preserve earlier results first.

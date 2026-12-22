@@ -3,19 +3,12 @@ services:
     name: twiggy-genie
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     autoDeploy: false
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: twiggy-db
-          property: connectionString
+        sync: false
       - key: TWIGGY_DATA_ZIP_URL
         sync: false
-databases:
-  - name: twiggy-db
-    plan: free
-    region: singapore
-    ipAllowList: []

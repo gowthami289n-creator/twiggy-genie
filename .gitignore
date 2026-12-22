@@ -17,3 +17,4 @@ public/mic.js
 *.aiff
 *.sqlite*
 *.bin
+!.env.example

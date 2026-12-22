@@ -1,5 +1,18 @@
 # Architecture and safety decisions
 
+```mermaid
+flowchart TD
+  A[React chat and live cart] -->|HTTPS| B[FastAPI and bearer authentication]
+  C[MCP client] -->|Streamable HTTP /mcp| B
+  B --> D[Dialogue and clarification]
+  D --> E[Shared MCP tools]
+  B --> E
+  E --> F[Commerce and confirmation checks]
+  F --> G[(Neon PostgreSQL accounts and orders)]
+  H[Validated competition menus] --> F
+  B -->|Order events| A
+```
+
 ## Follow one request
 
 1. React in main.jsx collects a profile. The demo obtains a fresh bearer. Signup and login use a salted scrypt verifier. The browser stores its token in memory.

@@ -4,6 +4,22 @@ A simulated food-ordering assistant built with React, FastAPI, PostgreSQL and th
 
 See [Round 2 testing and release checklist](ROUND2.md) for the Mac test runner, scoring areas and rehearsal.
 
+## Live demo and test access
+
+[Open Twiggy Genie](https://twiggy-genie-su62.onrender.com/) · [MCP endpoint](https://twiggy-genie-su62.onrender.com/mcp)
+
+Allow time for a free instance to wake. Choose Demo for a fresh test account without a shared password. Use Bengaluru, veg, ₹500 and a fictional address. To test login, sign up with a unique test username and password, leave the session and log in again. Use the same HTTPS origin for the token request below.
+
+## Hosted feature status and results · 23 December 2026
+
+The Docker deployment uses React, FastAPI, Neon PostgreSQL and the official MCP SDK. MCP Inspector listed the tools and retrieved a menu. A separate SDK check verified rejection without authorization and called all eight required tools through order cancellation. Chat uses deterministic parsing on this host. Local speech recognition and optional language model weights are absent from the free service.
+
+All 40 official cases ran over HTTPS. 35 passed (87.5%). Cases 5, 15, 20, 29 and 34 failed. The evaluator detected 0 constraint violations. Mean measured task time was 529.5 ms excluding profile creation, with 9.55 tool calls and $0 model cost. See hosted-results.json for the per-case record. These are sample results only.
+
+## AI usage log
+
+ChatGPT and Codex assisted with interpreting the brief, writing frontend and backend code, implementing guardrails, debugging food matching, generating tests, running evaluations, drafting documentation and configuring deployment. User feedback included incorrect dish alternatives, budget entry and microphone problems. The hosted evaluation uses the supplied expectations and deterministic dialogue. Optional model experiments are documented separately below.
+
 ## Supplied menus only
 
 All accounts use the same 120 restaurants and 3,000 dish listings from the six supplied files. The 40 intents are evaluation cases. Search restaurants by name or cuisine, select Get menu and Add to cart, then review the total before confirming. Availability refers only to this sample.
@@ -77,9 +93,9 @@ The agent refuses these requests. For unavailable named dishes, discovery.py off
 
 ## Scope and deployment
 
-Read ARCHITECTURE.md and WALKTHROUGH.md. All mandatory sections were reviewed against the four additional screenshots. The local food classifier and deterministic agent uses the registered FastMCP tools in process. Tool events and reply chunks stream to React. The cart refreshes after each turn and every ten seconds. Order updates use server-sent events. An optional Apple Foundation Models tool handles indirect cravings on compatible Macs. Free-form language coverage is limited. Named edits can update multiple lines. A milder swap preserves other lines and the edited quantity. Arbitrary combinations of edits may require another turn. The default ETA uses the city centre unless coordinates are provided by delivery pin or API. MCP Inspector CLI 2.20.0 successfully listed tools and fetched R001 with a synthetic bearer over Streamable HTTP. The screenshot mentions a public GitHub repository. Publication requires separate approval.
+Read ARCHITECTURE.md and WALKTHROUGH.md. All mandatory sections were reviewed against the four additional screenshots. The local food classifier and deterministic agent uses the registered FastMCP tools in process. Tool events and reply chunks stream to React. The cart refreshes after each turn and every ten seconds. Order updates use server-sent events. An optional Apple Foundation Models tool handles indirect cravings on compatible Macs. Free-form language coverage is limited. Named edits can update multiple lines. A milder swap preserves other lines and the edited quantity. Arbitrary combinations of edits may require another turn. The default ETA uses the city centre unless coordinates are provided by delivery pin or API. MCP Inspector CLI 2.20.0 successfully listed tools and fetched R001 with a synthetic bearer over Streamable HTTP. 
 
-For a future authorized deployment, run the portable build in a Linux service with a private managed PostgreSQL database, inject DATABASE_URL as a secret, and serve the compiled UI and API together over HTTPS. Start uvicorn on the platform port. Configure the SDK transport's allowed hosts and origins for the exact deployment domain before exposing it. Preserve Authorization and MCP headers, disable proxy buffering for chat and MCP, and restrict trusted proxy addresses. Add shared authentication throttling, test-account cleanup, database migrations and backups. Run the live tests on an isolated staging database, then check the browser and MCP client against the HTTPS origin. No remote steps have been run.
+See HOSTING.md for platform settings. Before expanding beyond this competition demo, add shared throttling, test-account cleanup, versioned migrations and verified backups.
 
 ## Browsing and recommendations
 
@@ -132,6 +148,6 @@ See HOSTING.md for the Linux model adapter, Docker preparation and loopback TLS 
 
 ## 23 December verification
 
-The local MCP Inspector CLI verified tools/list and get_menu for R001. No public URL exists yet. See HOSTING.md for staging. The real Qwen3 0.6B adapter test returned masala dosa for “A crispy potato filled crepe” and idli sambar for “something like steamed rice cakes”. The longer “I fancy a crispy fermented crepe stuffed with potatoes” returned no usable tool call. These are separate direct adapter checks. The app still uses the Mac model when configured. Browser capture detected input but transcribed [Music]. The server now rejects a music-only result. Live word accuracy remains unverified.
+The local MCP Inspector CLI verified tools/list and get_menu for R001. See HOSTING.md for deployment details. The real Qwen3 0.6B adapter test returned masala dosa for “A crispy potato filled crepe” and idli sambar for “something like steamed rice cakes”. The longer “I fancy a crispy fermented crepe stuffed with potatoes” returned no usable tool call. These are separate direct adapter checks. The app still uses the Mac model when configured. Browser capture detected input but transcribed [Music]. The server now rejects a music-only result. Live word accuracy remains unverified.
 
 Each city in the five missed cases has 500 listings. Pune and Delhi contain no biryani listing. Mumbai and Hyderabad have no restaurants categorized as Desserts. The cheapest open vegetarian Pune listing costs ₹92, above the ₹40 per serving implied by case 5. The original five failures remain counted.
