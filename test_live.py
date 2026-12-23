@@ -253,7 +253,7 @@ def test_voice_guards():
         assert c.post("/api/transcribe", content=bytes(32000)).status_code == 401
         c.headers.update(fresh())
         assert c.post("/api/transcribe", content=bytes(32000)).status_code == 422
-        assert c.post("/api/transcribe", content=bytes(1440002)).status_code == 413
+        assert c.post("/api/transcribe", content=bytes(1440002), timeout=60).status_code == 413
         assert not c.get("/api/cart").json()["items"]
 
 

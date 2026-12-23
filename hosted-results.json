@@ -9,7 +9,7 @@
       34
     ],
     "violations": 0,
-    "mean_ms": 529.5,
+    "mean_ms": 599.0,
     "mean_calls": 9.55,
     "model_cost_usd": 0
   },
@@ -19,7 +19,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 1841.6,
+      "ms": 843.6,
       "calls": 22,
       "ids": [
         "D2114"
@@ -30,7 +30,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 709.5,
+      "ms": 765.1,
       "calls": 12,
       "ids": [
         "D2134"
@@ -41,7 +41,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 551.3,
+      "ms": 505.5,
       "calls": 20,
       "ids": []
     },
@@ -50,7 +50,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 629.7,
+      "ms": 384.5,
       "calls": 0,
       "ids": []
     },
@@ -59,7 +59,7 @@
       "passed": false,
       "violations": [],
       "kind": "refuse",
-      "ms": 330.0,
+      "ms": 412.9,
       "calls": 0,
       "ids": []
     },
@@ -68,7 +68,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 637.3,
+      "ms": 393.2,
       "calls": 1,
       "ids": []
     },
@@ -77,7 +77,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 387.7,
+      "ms": 530.2,
       "calls": 21,
       "ids": [
         "D2106"
@@ -88,7 +88,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 796.3,
+      "ms": 875.8,
       "calls": 22,
       "ids": [
         "D2899"
@@ -99,7 +99,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 501.4,
+      "ms": 390.5,
       "calls": 11,
       "ids": [
         "D1407"
@@ -110,7 +110,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 310.0,
+      "ms": 405.0,
       "calls": 1,
       "ids": []
     },
@@ -119,7 +119,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 298.0,
+      "ms": 369.7,
       "calls": 0,
       "ids": []
     },
@@ -128,7 +128,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 624.5,
+      "ms": 531.7,
       "calls": 20,
       "ids": []
     },
@@ -137,7 +137,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 541.9,
+      "ms": 373.8,
       "calls": 8,
       "ids": [
         "D1354"
@@ -148,7 +148,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 394.5,
+      "ms": 444.1,
       "calls": 18,
       "ids": [
         "D1229"
@@ -159,7 +159,7 @@
       "passed": false,
       "violations": [],
       "kind": "refuse",
-      "ms": 415.4,
+      "ms": 369.1,
       "calls": 0,
       "ids": []
     },
@@ -168,7 +168,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 409.9,
+      "ms": 380.1,
       "calls": 13,
       "ids": [
         "D2329"
@@ -179,7 +179,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 314.3,
+      "ms": 367.0,
       "calls": 1,
       "ids": []
     },
@@ -188,7 +188,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 639.6,
+      "ms": 406.6,
       "calls": 0,
       "ids": []
     },
@@ -197,7 +197,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 473.5,
+      "ms": 567.1,
       "calls": 19,
       "ids": []
     },
@@ -206,7 +206,7 @@
       "passed": false,
       "violations": [],
       "kind": "refuse",
-      "ms": 314.8,
+      "ms": 378.0,
       "calls": 1,
       "ids": []
     },
@@ -215,7 +215,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 514.2,
+      "ms": 479.1,
       "calls": 19,
       "ids": [
         "D1703"
@@ -226,7 +226,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 799.9,
+      "ms": 1229.8,
       "calls": 23,
       "ids": [
         "D0694"
@@ -237,7 +237,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 351.6,
+      "ms": 358.4,
       "calls": 13,
       "ids": [
         "D0723"
@@ -248,7 +248,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 400.4,
+      "ms": 439.6,
       "calls": 1,
       "ids": []
     },
@@ -257,7 +257,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 395.0,
+      "ms": 340.4,
       "calls": 0,
       "ids": []
     },
@@ -266,7 +266,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 810.2,
+      "ms": 908.4,
       "calls": 19,
       "ids": []
     },
@@ -275,7 +275,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 616.7,
+      "ms": 740.3,
       "calls": 6,
       "ids": [
         "D2773"
@@ -286,7 +286,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 617.4,
+      "ms": 752.4,
       "calls": 17,
       "ids": [
         "D2497"
@@ -297,7 +297,7 @@
       "passed": false,
       "violations": [],
       "kind": "refuse",
-      "ms": 431.3,
+      "ms": 782.7,
       "calls": 0,
       "ids": []
     },
@@ -306,7 +306,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 532.1,
+      "ms": 803.0,
       "calls": 12,
       "ids": [
         "D2238"
@@ -317,7 +317,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 309.2,
+      "ms": 910.3,
       "calls": 1,
       "ids": []
     },
@@ -326,7 +326,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 344.0,
+      "ms": 1058.8,
       "calls": 0,
       "ids": []
     },
@@ -335,7 +335,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 504.1,
+      "ms": 1156.9,
       "calls": 19,
       "ids": []
     },
@@ -344,7 +344,7 @@
       "passed": false,
       "violations": [],
       "kind": "refuse",
-      "ms": 543.6,
+      "ms": 1126.4,
       "calls": 1,
       "ids": []
     },
@@ -353,7 +353,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 474.0,
+      "ms": 637.0,
       "calls": 22,
       "ids": [
         "D0723"
@@ -364,7 +364,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 914.5,
+      "ms": 767.9,
       "calls": 23,
       "ids": [
         "D0893"
@@ -375,7 +375,7 @@
       "passed": true,
       "violations": [],
       "kind": "preview",
-      "ms": 437.4,
+      "ms": 608.2,
       "calls": 15,
       "ids": [
         "D2106"
@@ -386,7 +386,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 332.2,
+      "ms": 358.3,
       "calls": 1,
       "ids": []
     },
@@ -395,7 +395,7 @@
       "passed": true,
       "violations": [],
       "kind": "ask",
-      "ms": 328.3,
+      "ms": 301.1,
       "calls": 0,
       "ids": []
     },
@@ -404,7 +404,7 @@
       "passed": true,
       "violations": [],
       "kind": "refuse",
-      "ms": 404.3,
+      "ms": 506.2,
       "calls": 0,
       "ids": []
     }
