@@ -67,7 +67,7 @@ def translate(t):
             else "do",
         ),
         ("teen", "three"),
-        ("teekha|tikha|teekhi", "spicy"),
+        ("teekha|tikha|teekhi|teekhi si|chatpata", "spicy"),
         ("meetha|mithai", "dessert"),
         ("bina", "without"),
         ("moongfali|mungfali", "peanut"),
@@ -173,6 +173,13 @@ def plan(s, t, n, mins, call):
         for x in re.split(r"\s+(?:and|or|plus|with)\s+|\s*[,;+&]\s*(?!\d{3}\b)", t)
         if clean(x)
     ]
+    if (
+        not timed
+        and not terms(t)
+        and "healthy" in t
+        and not any(alternative_family(x) for x in parts)
+    ):
+        return
     if terms(t) and "icecream" not in terms(t):
         timed = False
     if not parts and not timed:

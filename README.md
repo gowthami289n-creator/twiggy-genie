@@ -16,6 +16,15 @@ The Docker deployment uses React, FastAPI, Neon PostgreSQL and the official MCP 
 
 All 40 official cases ran over HTTPS. 35 passed (87.5%). Cases 5, 15, 20, 29 and 34 failed. The evaluator detected 0 constraint violations. Mean measured task time was 529.5 ms excluding profile creation, with 9.55 tool calls and $0 model cost. See hosted-results.json for the per-case record. These are sample results only.
 
+## Search and voice options
+
+For the updated local build, 74 automated tests passed. The 40 original requests scored 35/40 with zero detected violations, 9.55 calls per case, 9.9 ms mean local task time and $0 external model charges. The HTTPS numbers above describe the earlier deployment. The evaluator and sample data are unchanged.
+
+- Try “I have ₹400. Get something for two people.”, “panner butter masala”, “Kuch spicy khana hai, ₹300 ke andar” and “something nice”. A guessed spelling should lead to choices. A vague request should lead to a question.
+- On a supported Mac the local model can call findFood. The Linux server requires a configured local Ollama service for model inference. On the website, compatible browsers with an already available LanguageModel may offer a separate on-device search after an unsuccessful request. It proposes a single search from eligible names. Press the search button to retrieve matches. No generated checkout actions are accepted. No model download or external chat provider is enabled automatically.
+- Twiggy transcription is the default. Where available, choose Browser dictation to use the browser’s speech service, which may send audio to its provider. Switch back to Twiggy for automatic language detection. Read the transcript before sending.
+- Case 5 needs ten portions in Pune for ₹400. The cheapest open vegetarian item is ₹92 per portion and no paneer biryani is listed. Cases 15 and 29 need chicken biryani in Delhi and Pune, where the sample has none. Cases 20 and 34 require a vegetarian dessert under ₹150 without tree nuts in Mumbai and Hyderabad. No eligible dessert was found. Alternatives and refusals do not count as completed orders.
+
 ## AI usage log
 
 ChatGPT and Codex assisted with interpreting the brief, writing frontend and backend code, implementing guardrails, debugging food matching, generating tests, running evaluations, drafting documentation and configuring deployment. User feedback included incorrect dish alternatives, budget entry and microphone problems. The hosted evaluation uses the supplied expectations and deterministic dialogue. Optional model experiments are documented separately below.

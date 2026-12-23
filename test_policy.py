@@ -464,24 +464,82 @@ def test_music_is_not_an_order(monkeypatch):
     assert err.value.status_code == 422
 
 
-@pytest.mark.parametrize("phrase", ["chicken butter masala", "butter chicken masala", "chicken butter"])
+@pytest.mark.parametrize(
+    "phrase", ["chicken butter masala", "butter chicken masala", "chicken butter"]
+)
 def test_butter_chicken_alias(phrase):
     s = account()
     s["profile"]["diet"] = "nonveg"
     result = list(respond(s, "show me " + phrase))[-1]
     assert result["options"]
-    assert all(x["diet"] == "nonveg" and x["name"].startswith("Butter Chicken") for x in result["options"])
+    assert all(
+        x["diet"] == "nonveg" and x["name"].startswith("Butter Chicken")
+        for x in result["options"]
+    )
     assert not s["cart"]
 
 
 def test_diet_scope_for_menus_alternatives_and_followups():
     s = account()
     s["profile"]["diet"] = "nonveg"
-    dishes = [d for r in run(s, "search_restaurants")["restaurants"]
-              for d in run(s, "get_menu", restaurant_id=r["id"])["dishes"]]
+    dishes = [
+        d
+        for r in run(s, "search_restaurants")["restaurants"]
+        for d in run(s, "get_menu", restaurant_id=r["id"])["dishes"]
+    ]
     assert dishes and {d["veg_type"] for d in dishes} == {"nonveg"}
-    for phrase, diet in [("show me food", "nonveg"), ("chicken masala", "nonveg"),
-                         ("show me only veg", "veg"), ("show me only non veg", "nonveg")]:
+    for phrase, diet in [
+        ("show me food", "nonveg"),
+        ("chicken masala", "nonveg"),
+        ("show me only veg", "veg"),
+        ("show me only non veg", "nonveg"),
+    ]:
         result = list(respond(s, phrase))[-1]
         assert result.get("options"), (phrase, result)
         assert {x["diet"] for x in result["options"] + s.get("remaining", [])} == {diet}
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("masla dosa", "masala dosa"),
+        ("panner butter masala", "paneer butter masala"),
+        ("chikcen butter masala", "butter chicken"),
+    ],
+)
+def test_typo_needs_review(text, expected):
+    s = account()
+    if "chikcen" in text:
+        s["profile"]["diet"] = "nonveg"
+    r = list(respond(s, text))[-1]
+    assert r["options"] and all(expected in x["name"].lower() for x in r["options"])
+    assert not s["cart"] and not s.get("pending")
+
+
+def test_conversational_limits_and_timing():
+    s = account()
+    out = list(respond(s, "I have ₹400. Get something for two people."))[-1]
+    assert out["options"] and all(
+        x["quantity"] == 2 and x["total"] <= 400 for x in out["options"]
+    )
+    r = list(respond(account(), "Kuch spicy khana hai, ₹300 ke andar."))[-1]
+    assert r["cart"]["total"] < 300 and all(
+        D[x["id"]]["spice_level"] >= 4 for x in r["cart"]["items"]
+    )
+    r = list(
+        respond(account(), "I'm tired today. Suggest something light and healthy.")
+    )[-1]
+    assert r["options"] and "Nutrition" in r["message"]
+    r = list(respond(account(), "masala dosa in 1 minute"))[-1]
+    assert "fastest" in r["message"] and not r.get("cart")
+
+
+def test_ambiguous_request_precedes_model(monkeypatch):
+    import model_bridge
+
+    monkeypatch.setattr(
+        model_bridge, "interpret", lambda *_: pytest.fail("vague request sent to model")
+    )
+    for text in ("something nice", "give me anything tasty"):
+        result = list(respond(account(), text))[-1]
+        assert result["kind"] == "ask" and result["message"].count("?") == 1

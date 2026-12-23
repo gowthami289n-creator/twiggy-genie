@@ -34,12 +34,13 @@ def transcribe(audio, language):
             path = Path(os.getenv("TWIGGY_WHISPER_MODEL", "ggml-base.bin")).resolve()
             if not path.is_file():
                 raise HTTPException(
-                    503, "Voice input is unavailable on this server. Please type your request."
+                    503,
+                    "Voice input is unavailable on this server. Please type your request.",
                 )
             model = Model(
                 str(path),
                 context_params={"use_gpu": False},
-                n_threads=4,
+                n_threads=1 if os.getenv("RENDER_EXTERNAL_HOSTNAME") else 4,
                 no_context=True,
                 print_progress=False,
                 print_realtime=False,

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import {Restaurants} from "./Restaurants.jsx";
+import {SmartSearch} from "./SmartSearch.jsx";
 import {Composer} from "./Composer.jsx";
 import {Group,Voice} from "./Extras.jsx";
 const cities = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
@@ -165,7 +166,7 @@ function App() {
         <strong>
           <i>✳</i> Twiggy Genie
         </strong>
-        <span>LOCAL DEMO　·　No real purchases</span>
+        <span>SIMULATED ORDERS　·　No real purchases</span>
       </header>
       {!key ? (
         <main className="welcome">
@@ -326,7 +327,7 @@ function App() {
               Search the supplied menus or ask Genie. You’ll review your cart before placing an order.
             </p>
             <Restaurants api={api} send={send} busy={busy} cart={cart} city={p.city} budget={p.budget}/>
-            {[
+            <div className="quickChoices" aria-label="Quick requests">{[
               "My usual",
               "Suggest for now",
               "Browse menu",
@@ -345,6 +346,7 @@ function App() {
               </button>
             ))}
 
+            </div>
             <Group api={api} cart={cart}/>
             {messages.map((m, i) => {
               const c = m.cart || m.order;
@@ -386,6 +388,8 @@ function App() {
                   )}
                   {m.order && <p>Order {m.order.order_id}</p>}
                   {m.message}
+                  {m.calls?.some(call=>call.tool==="match_menu_spelling") && <p>Matched a similar spelling. Check the dish before choosing.</p>}
+                  {m.browse && i===messages.length-1 && messages[i-1]?.mine && <SmartSearch api={api} send={send} busy={busy} request={messages[i-1].message}/>}
                   {m.browse && i===messages.length-1 && <div><button type="button" disabled={busy} onClick={()=>send("Browse menu")}>Browse matching dishes</button></div>}
                   {m.options?.map((o,j)=><div className="choice" key={o.id}>
 

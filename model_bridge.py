@@ -17,6 +17,7 @@ def interpret(text, profile):
             r["city"] == profile["city"]
             and r["is_open"]
             and allowed(dish, profile)
+            and (not profile.get("meat_only") or dish["veg_type"] == "nonveg")
             and dish["price"] <= profile["budget"]
         ):
             choices.update([dish["name"].split(" (")[0].lower(), r["cuisine"].lower()])

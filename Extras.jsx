@@ -35,7 +35,7 @@ export function Group({api,cart}){
  return <details className="extras" open={code?true:undefined}><summary>Group order</summary>
  {code?<><p>Join with your own diet and allergies. Only the host can order.</p><button disabled={pending} onClick={()=>action("join")}>See shared menu</button>
  {menu&&<><h3>{menu.restaurant}</h3>{!menu.dishes.length&&<p>No more dishes fit both profiles and the remaining budget.</p>}{menu.dishes.map(d=><div className="choice" key={d.id}>{d.name} · ₹{d.price}<p>{d.veg_type} · {d.allergens.join(", ")||"No listed allergens"}</p><button disabled={pending} onClick={()=>action("join",d.id)}>Add one</button></div>)}</>}</>:<>
- <p>Start a cart, then invite friends to add dishes from the same restaurant. Local links work only on this computer. Links expire after 30 minutes or when you clear or replace the cart.</p>
+ <p>Start a cart, then invite friends to add dishes from the same restaurant. {location.hostname==="127.0.0.1"||location.hostname==="localhost"?"Local links work only on this computer.":"Share only with invited guests in your city. Only the host can confirm."} Links expire after 30 minutes or when you clear or replace the cart.</p>
  <button disabled={pending||!cart?.items.length} onClick={()=>action("invite")}>Create invite</button>
  {link&&<><input aria-label="Invite link" readOnly value={link} onFocus={e=>e.target.select()}/><button onClick={()=>navigator.clipboard.writeText(link).then(()=>setNote("Copied.")).catch(()=>setNote("Select the link to copy it."))}>Copy link</button><button disabled={pending} onClick={()=>action("close")}>Close invite</button></>}</>}
  <p role="status">{note}</p></details>

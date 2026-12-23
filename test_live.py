@@ -355,3 +355,24 @@ def test_origin_and_logout():
         assert c.post("/api/logout").status_code == 200
         assert c.get("/api/profile").status_code == 401
         assert c.post("/mcp").status_code == 401
+
+
+def test_review_only_choice_scope():
+    with httpx.Client(
+        base_url=base,
+        headers=fresh(diet="veg", allergens=["peanut"]),
+        trust_env=False,
+        timeout=60,
+    ) as c:
+        result = c.get("/api/food-choices")
+        assert "microphone=(self)" in result.headers["permissions-policy"]
+        choices = result.raise_for_status().json()["choices"]
+        assert (
+            "Masala Dosa" in choices
+            and "Butter Chicken" not in choices
+            and "Peanut Chikki" not in choices
+        )
+        assert c.get("/api/cart").json()["items"] == []
+        assert c.post("/api/chat", json={"text": "x" * 17000}).status_code == 413
+        assert c.post("/api/logout").status_code == 200
+        assert c.get("/api/food-choices").status_code == 401

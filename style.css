@@ -216,3 +216,28 @@ hr {
 .menulist{max-height:43vh;overflow:auto}
 .menulist article{padding:14px 0;border-top:1px solid #dadfd4;line-height:1.6}
 .menulist button{margin-top:8px}
+
+.quickChoices {display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.quickChoices button {margin:0}
+button:focus-visible,summary:focus-visible,select:focus-visible {outline:3px solid #bb5427;outline-offset:3px}
+@media (max-width:760px) {
+  header {padding:12px 4%;gap:12px}
+  main {padding:0 4%;margin:16px auto}
+  .chat aside {padding:14px 16px;overflow-wrap:anywhere;margin-bottom:16px}
+  .chat aside h2 {font-size:24px;margin:6px 0}
+  .chat aside p,.chat aside hr {margin:8px 0}
+  .chat section h2 {font-size:30px;margin:14px 0}
+  .quickChoices {flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 9px;scroll-snap-type:x proximity}
+  .quickChoices button {flex:none;scroll-snap-align:start}
+  .row>* {min-width:0}
+  button,select {min-height:44px}
+  input,select,.composer input {font-size:16px;max-width:100%}
+  .composer {padding-left:12px}
+  .composer button {min-height:44px}
+  .micButton {flex:0 0 44px}
+  .micStatus,.language {flex-wrap:wrap;gap:4px}
+  .language span {flex:1;min-width:120px}
+  .language select {min-height:36px}
+  .extras {overflow-wrap:anywhere}
+  .chat article {scroll-margin-bottom:155px}
+}

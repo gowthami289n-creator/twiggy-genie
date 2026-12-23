@@ -46,7 +46,11 @@ def normalize(t):
     t = re.sub(r"\b(?:bangalore|bengaluru) style\b", "", t)
     t = re.sub(r"\b(?:chiken|chikn|chkn)\b", "chicken", t)
     # Resolve common menu wording before scoring partial matches.
-    t = re.sub(r"\b(?:chicken butter(?: masala)?|butter chicken masala|murgh makhani)\b", "butter chicken", t)
+    t = re.sub(
+        r"\b(?:chicken butter(?: masala)?|butter chicken masala|murgh makhani)\b",
+        "butter chicken",
+        t,
+    )
     t = re.sub(r"\bmasala\s*d[ao]sas?\b", "masala dosa", t)
     t = re.sub(r"\bidl(?:y|ies)\b", "idli", t)
     for pattern, word in [
@@ -70,6 +74,72 @@ def normalize(t):
     return re.sub(r"\b(sandwich)es\b", r"\1", t)
 
 
+# Only correct an unambiguous single edit to a long menu word. Never correct
+# diet, allergy or checkout vocabulary. Corrections produce suggestions only.
+SPELLINGS = sorted(
+    {w for w in vocabulary if len(w) >= 5} - {"peanut", "sweet", "healthy"}
+)
+
+
+def correct_food(t):
+    from difflib import SequenceMatcher
+
+    def replace(match):
+        word = match[0]
+        if word in vocabulary or word in {
+            "butter",
+            "better",
+            "water",
+            "bread",
+            "cream",
+            "fruit",
+            "dairy",
+            "gluten",
+            "shellfish",
+            "peanut",
+            "peanuts",
+            "almond",
+            "cashew",
+            "allergy",
+            "vegan",
+            "vegetarian",
+            "nonveg",
+            "chilli",
+            "chilly",
+            "order",
+            "clear",
+            "cancel",
+            "confirm",
+            "remove",
+            "other",
+            "lower",
+            "under",
+            "cheaper",
+        }:
+            return word
+        matches = []
+        for target in SPELLINGS:
+            if target[0] != word[0] or abs(len(word) - len(target)) > 1:
+                continue
+            if len(word) == len(target):
+                diff = [i for i, c in enumerate(word) if c != target[i]]
+                if len(diff) == 1 or (
+                    len(diff) == 2
+                    and diff[1] == diff[0] + 1
+                    and word[diff[0] : diff[1] + 1][::-1]
+                    == target[diff[0] : diff[1] + 1]
+                ):
+                    matches.append(target)
+            elif sum(
+                b.size
+                for b in SequenceMatcher(None, word, target).get_matching_blocks()
+            ) == min(len(word), len(target)):
+                matches.append(target)
+        return matches[0] if len(matches) == 1 else word
+
+    return re.sub(r"\b[a-z]{5,}\b", replace, t)
+
+
 def tokens(d):
     return base(d).lower().replace("ice cream", "icecream").split()
 
@@ -84,7 +154,10 @@ def alternatives(s, words, n, minutes, t):
     matching = [d for d in D.values() if all(w in tokens(d) for w in words)]
     local = [d for d in matching if R[d["restaurant_id"]]["city"] == p["city"]]
     opened = [d for d in local if R[d["restaurant_id"]]["is_open"]]
-    eligible = [d for d in opened if allowed(d, p)]
+    compatible = [
+        d for d in opened if not p.get("meat_only") or d["veg_type"] == "nonveg"
+    ]
+    eligible = [d for d in compatible if allowed(d, p)]
     reasons = []
     if (
         set(words) & {"chicken", "mutton", "prawn", "fish", "crab"}
@@ -100,15 +173,36 @@ def alternatives(s, words, n, minutes, t):
         )
     elif not opened:
         reasons.append(f"The restaurants serving {label} are closed.")
+    elif not compatible:
+        reasons.append(
+            f"{label.title()} has no non-veg listing in the {p['city']} sample menu."
+        )
     elif not eligible:
         if not reasons:
-            reasons.append(f"No {label} matches your diet and allergy settings.")
+            conflicts = sorted(
+                set(p["allergens"]).intersection(
+                    a for d in compatible for a in d["allergens"]
+                )
+            )
+            if conflicts:
+                reasons.append(
+                    f"No eligible {label} remains. Matching listings flag {', '.join(conflicts)} among your exclusions."
+                )
+            else:
+                reasons.append(f"No {label} matches your {p['diet']} diet.")
     elif min(d["price"] for d in eligible) * n > p["budget"]:
         reasons.append(
             f"The lowest total for {n} × {label} is ₹{min(d['price'] for d in eligible) * n}, above your ₹{p['budget']} limit."
         )
     else:
-        reasons.append(f"No {label} matches all your filters.")
+        affordable = [d for d in eligible if d["price"] * n <= p["budget"]]
+        fastest = min(eta(R[d["restaurant_id"]], d, p) for d in affordable)
+        if minutes and fastest > int(minutes[1]):
+            reasons.append(
+                f"The fastest eligible {label} takes {fastest} minutes. Your limit is {minutes[1]} min."
+            )
+        else:
+            reasons.append(f"No {label} matches all your filters.")
     if n > 1:
         reasons.append(f"I checked {n} portions.")
         if p["budget"] < 2000:
@@ -257,7 +351,9 @@ def suggest(s, words, n, minutes, t, reasons=None, source=None, browse=False):
             and "biryani" in keys
             and name not in related
             and "Biryani" not in name
-            and not (p.get("meat_only") and "chicken" in keys and "chicken" in tokens(d))
+            and not (
+                p.get("meat_only") and "chicken" in keys and "chicken" in tokens(d)
+            )
         ):
             continue
         if (

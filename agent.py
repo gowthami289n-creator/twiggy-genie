@@ -341,24 +341,64 @@ def respond(s, text, execute=run):
         p["diet"] = "jain"
     elif vegetarian and p["diet"] != "jain":
         p["diet"] = "veg"
+    t = re.sub(
+        r"\b(?:i have|my budget is|i can spend)\s*(?:₹|rs\.?\s*)?(\d[\d,]*)\s*(?:rupees)?",
+        r"budget \1 ",
+        t,
+    )
+    t = re.sub(
+        r"\bfor (two|three|\d+) (?:people|persons|friends|of us)\b", r"for \1", t
+    )
+    t = re.sub(
+        r"\b(?:light and healthy|healthy and light|light healthy)\b", "healthy", t
+    )
+    t = re.sub(r"\b(?:khana hai|khana|khaana hai|khaana|bata do)\b", "", t)
+    t = re.sub(r"₹\s*(under|below)\s+", r"\1 ", t)
+    t = re.sub(r"[.](?!\d)", " ", t)
+    t = " ".join(t.split())
     limit = re.search(
-        r"(under|below|budget|up to|within|max)\s*₹?\s*([\d,]+)(?![\d,]|\s*min)", t
+        r"\b(under|below|budget|up to|within|max)\s*₹?\s*(\d+(?:,\d{3})*)(?!\d|,\d|\s*min)",
+        t,
     )
     if limit:
         p["budget"] = min(
             p["budget"],
             int(limit[2].replace(",", "")) - int(limit[1] in ("under", "below")),
         )
+    if limit and not terms(t) and not alternative_family(t):
+        # Strip only the consumed price, preserving dish separators.
+        t = (t[: limit.start()] + " " + t[limit.end() :]).strip(" ,")
+        t = re.sub(r"\bget something for (two|three|\d+)\b", r"suggest food for \1", t)
+        t = re.sub(r",\s*$", "", t)
     mins = re.search(r"(\d+)\s*min", t)
     qty = re.search(r"(?:order |for |^)(\d+|two|three)\b", t)
     n = int({"two": 2, "three": 3}.get(qty[1], qty[1])) if qty else 1
     if not 1 <= n <= 99:
         raise ValueError("Choose 1–99 portions.")
+    from discovery import correct_food
+
+    corrected = correct_food(t)
+    guessed = corrected != t
+    if guessed:
+        t = normalize(corrected)
+        yield dict(tool="match_menu_spelling", args={"dish": " ".join(terms(t))})
+    # A vague compliment does not give the model enough information to choose.
+    if re.fullmatch(
+        r"(?:(?:i want|give me|please) )?(?:anything|something|food|a meal)(?: (?:nice|good|tasty|delicious|special|different))?",
+        t,
+    ) and not (limit or meat or vegetarian):
+        yield answer("ask", "Which dish or cuisine would you like?")
+        return
     # Model output can only lead to suggestions. Never reinterpret a checkout command.
     if (
         not terms(t)
         and alternative_family(t) is None
-        and len(t.split()) >= 4
+        and "healthy" not in t
+        and len(t.split()) >= 2
+        and not re.search(
+            r"\b(?:yes|remove|replace|swap|change|allergy|allergies|delivery|address|login|password|phone|mail)\b|@|\d{6,}",
+            t,
+        )
         and not re.search(
             r"\b(lunch|dinner|breakfast|food|meal|jain|vegetarian|nonveg|order|confirm|pay|cancel|cart|menu|more|desserts?|egg|allergic|now|spicy|chinese|from|without|avoid|no|not|or)\b",
             t,
@@ -410,15 +450,21 @@ def respond(s, text, execute=run):
     browse = bool(
         re.search(r"\b(menu|browse|what.*available|what do you have|show all)\b", t)
     )
-    recommend = browse or bool(
-        re.search(
-            r"\b(recommend\w*|suggest\w*|options|something different|something like|show me|choices|ideas|something else)\b",
-            t,
+    recommend = (
+        guessed
+        or browse
+        or bool(
+            re.search(
+                r"\b(recommend\w*|suggest\w*|options|something different|something like|show me|choices|ideas|something else)\b",
+                t,
+            )
         )
     )
     if "sweet" in words and "corn" not in words:
         words.remove("sweet")
         cuisine = "dessert"
+        recommend = True
+    if "healthy" in t and not words:
         recommend = True
     if not (
         recommend
@@ -489,6 +535,30 @@ def respond(s, text, execute=run):
             if d["price"] * n <= p["budget"]:
                 candidates.append(d)
     if not candidates:
+        if cuisine == "healthy" and not words and not named:
+            from discovery import D
+
+            simple = [
+                d
+                for d in D.values()
+                if base(d)
+                in {
+                    "Quinoa Salad",
+                    "Sprouts Chaat",
+                    "Paneer Tikka Salad",
+                    "Grilled Chicken Bowl",
+                    "Millet Khichdi",
+                    "Idli Sambar",
+                    "Rava Upma",
+                }
+            ]
+            result = suggest(s, [], n, mins, t, source=simple)
+            result["message"] = (
+                "No eligible Healthy-category match. These are menu suggestions only. Nutrition data isn’t supplied. "
+                + result["message"]
+            )
+            yield result
+            return
         if words and not named and not cuisine:
             yield alternatives(s, words, n, mins, t)
             return

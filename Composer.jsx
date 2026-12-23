@@ -3,9 +3,12 @@ import React,{useState,useRef,useEffect} from 'react'
 export function Composer({input,setInput,busy,send,token}){
  const session=useRef(null),field=useRef(null)
  const [mode,setMode]=useState('idle'),[note,setNote]=useState(''),[seconds,setSeconds]=useState(0),[lang,setLang]=useState('en'),[level,setLevel]=useState(0)
+ const [engine,setEngine]=useState('server')
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
  const recording=mode==='recording',active=mode!=='idle'
  function release(s){
    clearInterval(s.timer);clearTimeout(s.wait)
+   if(s.rec){s.rec.onend=s.rec.onresult=s.rec.onerror=s.rec.onstart=null;s.rec.abort()}
    s.stream?.getTracks().forEach(t=>t.stop())
    s.node?.disconnect()
    s.source?.disconnect()
@@ -26,6 +29,33 @@ export function Composer({input,setInput,busy,send,token}){
    session.current=s;setMode('starting');setNote('');setSeconds(0);setLevel(0)
    try{
      s.wait=setTimeout(()=>{if(session.current===s){cancel();setNote("Microphone access timed out. Allow it in browser settings, or try Chrome or Safari.")}},20000)
+     if(engine==='browser' && Recognition && lang!=='auto'){
+       const rec=s.rec=new Recognition()
+       rec.lang=lang==='hi'?'hi-IN':'en-IN'
+       rec.continuous=false;rec.interimResults=false
+       rec.onstart=()=>{
+         if(session.current!==s)return
+         clearTimeout(s.wait);setMode('recording');s.start=performance.now()
+         s.timer=setInterval(()=>{const elapsed=Math.floor((performance.now()-s.start)/1000);setSeconds(elapsed);if(elapsed>=45)finish(s)},200)
+       }
+       rec.onresult=e=>{
+         if(session.current!==s)return
+         const words=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0].transcript.trim()).join(' ')
+         if(words){s.received=true;setInput(old=>[old.trim(),words].filter(Boolean).join(' '))}
+       }
+       rec.onerror=e=>{
+         if(session.current!==s)return
+         cancel()
+         setNote(e.error==='not-allowed'?'Allow microphone access in browser settings.':'Browser dictation failed. Choose Twiggy and try again.')
+       }
+       rec.onend=()=>{
+         if(session.current!==s)return
+         cancel();setNote(s.received?'Review quantities and allergies before sending.':'No speech detected. Try Twiggy transcription.')
+         requestAnimationFrame(()=>field.current?.focus())
+       }
+       rec.start()
+       return
+     }
      s.ctx=new AudioContext()
      await s.ctx.resume()
      if(session.current!==s)return
@@ -53,6 +83,12 @@ export function Composer({input,setInput,busy,send,token}){
  async function finish(s){
    if(!s||s.stopped||session.current!==s)return
    s.stopped=true
+   if(s.rec){
+     clearInterval(s.timer);setMode('processing')
+     s.wait=setTimeout(()=>{if(session.current===s){cancel();setNote('Dictation timed out. Try Twiggy transcription.')}},12000)
+     s.rec.stop()
+     return
+   }
    const rate=s.ctx.sampleRate
    release(s);setMode('processing')
    try{
@@ -81,7 +117,7 @@ export function Composer({input,setInput,busy,send,token}){
  return <div className="composeWrap">
  <div className="micStatus" role="status">
  {active?<><span>{recording?'Listening · 0:'+String(seconds).padStart(2,'0'):mode==='starting'?'Waiting for microphone…':'Transcribing…'}</span>
- {recording&&<meter aria-label="Mic level" min="0" max="1" value={level}/>}<button onClick={cancel}>Discard</button></>:note}</div>
+ {recording&&engine==="server"&&<meter aria-label="Mic level" min="0" max="1" value={level}/>}<button onClick={cancel}>Discard</button></>:note}</div>
  <form className="composer" onSubmit={e=>{e.preventDefault();if(!active&&!busy&&input.trim()){setNote('');send(input)}}}>
  <input ref={field} aria-label="Message" placeholder="What would you like?" value={input} readOnly={active} onChange={e=>{setInput(e.target.value);setNote('')}}/>
  <button className={'micButton '+(recording?'recording':'')} type="button" aria-label={recording?'Stop and transcribe':'Start voice input'} title={recording?'Stop and transcribe':'Dictate a message · up to 45 seconds'} disabled={busy||(active&&!recording)} onClick={()=>recording?finish(session.current):start()}>
@@ -89,6 +125,7 @@ export function Composer({input,setInput,busy,send,token}){
  </button>
  <button className="on" disabled={busy||active||!input.trim()}>Send ↑</button>
  </form>
- <div className="language"><span>Audio goes to Twiggy for transcription · 45s max</span><select aria-label="Dictation language" disabled={active} value={lang} onChange={e=>setLang(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option><option value="auto">Auto detect</option></select></div>
+ <div className="language"><span>{engine==='browser'?'Browser may send audio to its speech provider.':'Audio goes to Twiggy · 45s max'}</span>
+ {Recognition&&<select aria-label="Voice service" disabled={active} value={engine} onChange={e=>{setEngine(e.target.value);setNote('');if(e.target.value==='browser'&&lang==='auto')setLang('en')}}><option value="server">Twiggy</option><option value="browser">Browser dictation</option></select>}<select aria-label="Dictation language" disabled={active} value={lang} onChange={e=>setLang(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option>{engine==='server'&&<option value="auto">Auto detect</option>}</select></div>
  </div>
 }

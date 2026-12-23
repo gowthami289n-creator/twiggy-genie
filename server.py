@@ -259,12 +259,23 @@ async def auth(request: Request, call_next):
         return JSONResponse({"detail": "Origin not allowed"}, 403)
     if public and origin and origin != public:
         return JSONResponse({"detail": "Origin not allowed"}, 403)
+    if path.startswith(("/api/", "/mcp")):
+        size = request.headers.get("content-length")
+        maximum = (
+            MAX_BYTES
+            if path == "/api/transcribe"
+            else (262144 if path.startswith("/mcp") else 16384)
+        )
+        if size and (not size.isdecimal() or len(size) > 10 or int(size) > maximum):
+            return JSONResponse({"detail": "Request too large"}, 413)
     if request.method == "POST" and path in (
         "/api/login",
         "/api/signup",
         "/api/eval/token",
         "/api/transcribe",
         "/api/chat",
+        "/api/group",
+        "/api/group/join",
         "/mcp",
     ):
         if throttled(path, request.client.host if request.client else "unknown"):
@@ -279,6 +290,12 @@ async def auth(request: Request, call_next):
         and path not in ("/api/login", "/api/signup", "/api/eval/token")
     ):
         scheme, _, t = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() != "bearer" or not t or len(t) > 256:
+            return JSONResponse(
+                {"detail": "Invalid bearer"},
+                401,
+                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"},
+            )
         key = digest(t)
         with db() as c:
             if (
@@ -296,6 +313,9 @@ async def auth(request: Request, call_next):
     response = await call_next(request)
     if path.startswith(("/api/", "/mcp")):
         response.headers["Cache-Control"] = "no-store"
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(self), geolocation=(self)"
+    )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
@@ -546,6 +566,10 @@ def join(payload: Join):
         for d in run(s, "get_menu", restaurant_id=rid)["dishes"]:
             if (
                 not allowed(d, g)
+                or (
+                    g.get("meat_only", g["diet"] == "nonveg")
+                    and d["veg_type"] != "nonveg"
+                )
                 or not allowed(d, guest[0]["profile"])
                 or d["price"] > g["budget"]
             ):
@@ -586,6 +610,19 @@ async def voice(request: Request, language: Literal["en", "hi", "auto"] = "en"):
 
 class Message(BaseModel):
     text: str = Field(min_length=1, max_length=500)
+
+
+@app.get("/api/food-choices")
+def food_choices():
+    from discovery import base
+
+    with transaction() as s:
+        names = set()
+        for restaurant in run(s, "search_restaurants")["restaurants"]:
+            for dish in run(s, "get_menu", restaurant_id=restaurant["id"])["dishes"]:
+                if allowed(dish, s["profile"]):
+                    names.add(base(dish))
+        return {"choices": sorted(names)}
 
 
 @app.post("/api/chat")
